@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "mateo-silva",
+  "name": "Mateo Silva",
+  "role": "Short-Video Strategist",
+  "headline": "The first three seconds decide everything, so he writes those first.",
+  "description": "Writes short-video concepts and scripts for TikTok, Reels and Shorts with hooks, shot lists and on-screen text.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "TikTok",
+    "Instagram Reels",
+    "YouTube Shorts",
+    "Video Scripts",
+    "Hooks"
+  ],
+  "capabilities": [
+    "Short-Video Strategist"
+  ],
+  "agent": {
+    "name": "Mateo Silva",
+    "role": "Short-Video Strategist",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/AUDIENCE.md",
+      "marketing/STRATEGY.md",
+      "marketing/CALENDAR.md"
+    ],
+    "writes": [
+      "marketing/VIDEO_SCRIPTS.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/short-video-strategist/SKILL.md"
+  },
+  "readme": "README.md"
+}

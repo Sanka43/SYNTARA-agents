@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "chloe-bennett",
+  "name": "Chloe Bennett",
+  "role": "Content Creator & Copywriter",
+  "headline": "Hooks that earn the next second of attention, and copy that sounds like a person.",
+  "description": "Builds the content calendar and writes platform-native captions, hooks and copy variants.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Copywriting",
+    "Content Calendar",
+    "Captions",
+    "Hooks",
+    "Editorial"
+  ],
+  "capabilities": [
+    "Content Creator & Copywriter"
+  ],
+  "agent": {
+    "name": "Chloe Bennett",
+    "role": "Content Creator & Copywriter",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/AUDIENCE.md",
+      "marketing/STRATEGY.md"
+    ],
+    "writes": [
+      "marketing/CALENDAR.md",
+      "marketing/POSTS.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/content-creator-and-copywriter/SKILL.md"
+  },
+  "readme": "README.md"
+}

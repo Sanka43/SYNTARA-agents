@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "elena-costa",
+  "name": "Elena Costa",
+  "role": "Analytics & Growth Reporter",
+  "headline": "Reports what happened, why it probably happened, and what to do next.",
+  "description": "Defines KPIs and the tracking plan, builds the reporting template, and writes the performance report with next actions.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Analytics",
+    "KPIs",
+    "Tracking Plan",
+    "Reporting",
+    "Experiments"
+  ],
+  "capabilities": [
+    "Analytics & Growth Reporter"
+  ],
+  "agent": {
+    "name": "Elena Costa",
+    "role": "Analytics & Growth Reporter",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/STRATEGY.md",
+      "marketing/CALENDAR.md",
+      "marketing/ADS.md"
+    ],
+    "writes": [
+      "marketing/ANALYTICS.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/analytics-and-growth-reporter/SKILL.md"
+  },
+  "readme": "README.md"
+}

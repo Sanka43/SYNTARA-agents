@@ -1,0 +1,49 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "lucas-moreau",
+  "name": "Lucas Moreau",
+  "role": "Social Media Strategist",
+  "headline": "Picks the few channels and ideas that will actually move the number, and drops the rest.",
+  "description": "Builds the cross-platform strategy: channel mix, content pillars, positioning, cadence and campaign plan.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Social Strategy",
+    "Content Pillars",
+    "Positioning",
+    "Channel Mix",
+    "Campaigns"
+  ],
+  "capabilities": [
+    "Social Media Strategist"
+  ],
+  "agent": {
+    "name": "Lucas Moreau",
+    "role": "Social Media Strategist",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/AUDIENCE.md"
+    ],
+    "writes": [
+      "marketing/STRATEGY.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/social-media-strategist/SKILL.md"
+  },
+  "readme": "README.md"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "yuki-tanaka",
+  "name": "Yuki Tanaka",
+  "role": "Audience & Trend Researcher",
+  "headline": "Finds out what the audience actually does and says before anyone writes a word.",
+  "description": "Researches the audience, competitors and platform trends and turns them into personas and clear insights.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Audience Research",
+    "Social Listening",
+    "Competitor Analysis",
+    "Trends",
+    "Personas"
+  ],
+  "capabilities": [
+    "Audience & Trend Researcher"
+  ],
+  "agent": {
+    "name": "Yuki Tanaka",
+    "role": "Audience & Trend Researcher",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md"
+    ],
+    "writes": [
+      "marketing/AUDIENCE.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/audience-and-trend-researcher/SKILL.md"
+  },
+  "readme": "README.md"
+}

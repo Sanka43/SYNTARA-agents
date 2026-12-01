@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "zara-haddad",
+  "name": "Zara Haddad",
+  "role": "Instagram & Visual Curator",
+  "headline": "Makes the feed look like one brand and every carousel worth swiping to the last slide.",
+  "description": "Designs the visual direction, carousels and creative briefs for Instagram and other visual platforms.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Instagram",
+    "Carousels",
+    "Visual Storytelling",
+    "Creative Briefs",
+    "Brand Look"
+  ],
+  "capabilities": [
+    "Instagram & Visual Curator"
+  ],
+  "agent": {
+    "name": "Zara Haddad",
+    "role": "Instagram & Visual Curator",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/AUDIENCE.md",
+      "marketing/STRATEGY.md",
+      "marketing/CALENDAR.md"
+    ],
+    "writes": [
+      "marketing/CREATIVE_BRIEFS.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/instagram-and-visual-curator/SKILL.md"
+  },
+  "readme": "README.md"
+}

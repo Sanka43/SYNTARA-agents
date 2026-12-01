@@ -1,0 +1,53 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "rahul-mehta",
+  "name": "Rahul Mehta",
+  "role": "Paid Social Strategist",
+  "headline": "Every rupee, dollar or euro has a hypothesis attached.",
+  "description": "Plans paid social campaigns: objectives, audiences, budgets, creative tests and tracking for Meta, TikTok and LinkedIn.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Paid Social",
+    "Meta Ads",
+    "TikTok Ads",
+    "LinkedIn Ads",
+    "Budgeting",
+    "A/B Testing"
+  ],
+  "capabilities": [
+    "Paid Social Strategist"
+  ],
+  "agent": {
+    "name": "Rahul Mehta",
+    "role": "Paid Social Strategist",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/AUDIENCE.md",
+      "marketing/STRATEGY.md",
+      "marketing/CREATIVE_BRIEFS.md",
+      "marketing/VIDEO_SCRIPTS.md"
+    ],
+    "writes": [
+      "marketing/ADS.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/paid-social-strategist/SKILL.md"
+  },
+  "readme": "README.md"
+}

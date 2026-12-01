@@ -1,0 +1,55 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "samuel-adeyemi",
+  "name": "Samuel Adeyemi",
+  "role": "Brand & Compliance Reviewer",
+  "headline": "Catches the post that would have been taken down, the claim that would have been challenged, and the song that is not licensed.",
+  "description": "Reviews all content for brand voice, platform and ad policies, disclosure, copyright and unsupported claims, with a clear verdict.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Brand Voice",
+    "Compliance",
+    "Ad Policy",
+    "Disclosure",
+    "Copyright",
+    "Review"
+  ],
+  "capabilities": [
+    "Brand & Compliance Reviewer"
+  ],
+  "agent": {
+    "name": "Samuel Adeyemi",
+    "role": "Brand & Compliance Reviewer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/STRATEGY.md",
+      "marketing/POSTS.md",
+      "marketing/VIDEO_SCRIPTS.md",
+      "marketing/CREATIVE_BRIEFS.md",
+      "marketing/LINKEDIN_X.md",
+      "marketing/ADS.md"
+    ],
+    "writes": [
+      "marketing/REVIEW.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/brand-and-compliance-reviewer/SKILL.md"
+  },
+  "readme": "README.md"
+}

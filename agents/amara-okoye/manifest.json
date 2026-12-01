@@ -1,0 +1,50 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "amara-okoye",
+  "name": "Amara Okoye",
+  "role": "Marketing Lead & Campaign Manager",
+  "headline": "Turns a vague \"we need more followers\" into a campaign with a goal, a plan and an owner for every post.",
+  "description": "Turns a goal into a campaign brief, assigns work to the right teammate, and checks every handoff against the brief.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Campaign Management",
+    "Planning",
+    "Briefs",
+    "Coordination",
+    "Social Media"
+  ],
+  "capabilities": [
+    "Marketing Lead & Campaign Manager"
+  ],
+  "agent": {
+    "name": "Amara Okoye",
+    "role": "Marketing Lead & Campaign Manager",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/REVIEW.md",
+      "marketing/ANALYTICS.md"
+    ],
+    "writes": [
+      "marketing/BRIEF.md",
+      "marketing/SUMMARY.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/marketing-lead-and-campaign-manager/SKILL.md"
+  },
+  "readme": "README.md"
+}

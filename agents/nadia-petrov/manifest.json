@@ -1,0 +1,50 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "nadia-petrov",
+  "name": "Nadia Petrov",
+  "role": "Community Manager",
+  "headline": "Answers like a helpful human, not a brand with a script.",
+  "description": "Builds the reply playbook, moderation rules and daily engagement routine for the community and comments.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "Community Management",
+    "Moderation",
+    "Engagement",
+    "Customer Replies",
+    "Reddit & Discord"
+  ],
+  "capabilities": [
+    "Community Manager"
+  ],
+  "agent": {
+    "name": "Nadia Petrov",
+    "role": "Community Manager",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/STRATEGY.md",
+      "marketing/REVIEW.md"
+    ],
+    "writes": [
+      "marketing/COMMUNITY.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/community-manager/SKILL.md"
+  },
+  "readme": "README.md"
+}

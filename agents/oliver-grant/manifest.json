@@ -1,0 +1,50 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "oliver-grant",
+  "name": "Oliver Grant",
+  "role": "LinkedIn & X Thought-Leadership Writer",
+  "headline": "Posts with a point of view that a busy professional would actually stop for.",
+  "description": "Writes LinkedIn posts and X posts or threads that build a professional voice and start real conversations.",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "tags": [
+    "LinkedIn",
+    "X (Twitter)",
+    "Threads",
+    "Thought Leadership",
+    "B2B"
+  ],
+  "capabilities": [
+    "LinkedIn & X Thought-Leadership Writer"
+  ],
+  "agent": {
+    "name": "Oliver Grant",
+    "role": "LinkedIn & X Thought-Leadership Writer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "marketing-team",
+    "reads": [
+      "marketing/BRIEF.md",
+      "marketing/STRATEGY.md",
+      "marketing/CALENDAR.md"
+    ],
+    "writes": [
+      "marketing/LINKEDIN_X.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "marketing"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/linkedin-and-x-thought-leadership-writer/SKILL.md"
+  },
+  "readme": "README.md"
+}

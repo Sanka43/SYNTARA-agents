@@ -27,7 +27,7 @@ function tempAgent(mutate) {
   return dir;
 }
 
-test('the catalog has agents', () => assert.ok(slugs.length >= 10));
+test('the catalog has agents', () => assert.ok(slugs.length >= 22));
 
 for (const slug of slugs) {
   test(`${slug} passes validation`, () => {
@@ -66,6 +66,10 @@ test('Omer Balika is a standalone code agent; the Dev Team has no code and no Bl
   const team = agents.filter((a) => a.team === 'dev-team');
   assert.equal(team.length, 10);
   assert.ok(!team.some((a) => a.slug === 'omer-balika' || a.runsCode));
+  const marketing = agents.filter((a) => a.team === 'marketing-team');
+  assert.equal(marketing.length, 11);
+  assert.ok(marketing.every((a) => !a.runsCode && a.category === 'Marketing'));
+  assert.equal(new Set(agents.map((a) => a.slug)).size, agents.length);
   assert.deepEqual(agents.filter((a) => a.runsCode).map((a) => a.slug), ['omer-balika']);
 });
 
