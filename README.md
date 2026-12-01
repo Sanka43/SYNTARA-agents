@@ -21,6 +21,14 @@ The software-development team (see [TEAM.md](TEAM.md) for who reads and writes w
 | Ingrid Falk | Application Security Engineer |
 | Leo Chen | Technical Writer |
 
+### Individual agents
+
+Not part of the Dev Team; each one works on its own and is downloaded on its own.
+
+| Agent | Role | Notes |
+|---|---|---|
+| Omer Balika | Blender 3D expert | Runs a local Python tool server and a Blender add-on to drive the Blender installed on your PC (Blender 3.6+ required). Download from the site and import it in RuXt; RuXt asks for approval. |
+
 ## Install an agent
 
 1. Download its `.ruxt` file from the site.
@@ -36,7 +44,9 @@ Check a download with the SHA-256 shown on the site (or in `catalog.json`).
 
 ### Rules for this public catalog
 
-- No `mcpServers`, no app integrations, no desktop control, and no scripts or binaries (`.py`, `.js`, `.ps1`, `.exe`, ...). Agents that run code are reviewed manually and are not published here.
+- No `mcpServers`, no app integrations, no desktop control, and no scripts or binaries (`.py`, `.js`, `.ps1`, `.exe`, ...).
+- The only exception is the allowlist `TRUSTED_CODE_AGENTS` in `scripts/validate.mjs`. An agent on it may ship Python files and one `python ${agentDir}/...` MCP server, nothing else. Adding or updating one is a manual-review decision: read every `.py` file first. Such agents are marked `runsCode` in `catalog.json`, are never shown in RuXt's in-app remote list, and are only installed by downloading from the site and importing.
+- `team` in `manifest.json` (for example `{ "id": "dev-team" }`) puts an agent in a team section on the site. Agents without it appear under Individual agents.
 - No private or generated files (`memory.json`, logs, `.env`, `CLAUDE.md`).
 - `slug` must equal the folder name; `version` must look like `1.0.0`; bump it when the agent changes.
 - Files are at most 1 MB each and 5 MB per package.

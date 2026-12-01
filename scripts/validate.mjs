@@ -7,10 +7,15 @@ import path from 'path';
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/;
 const FORMAT_RE = /^ruxt-agent-package\/v(\d+)$/;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
+// Agents that may ship Python tool servers. Everything else must be prompts/skills only.
+// An entry here is a manual-review decision: read every .py file in the folder before adding or updating one.
+export const TRUSTED_CODE_AGENTS = new Set(['omer-balika']);
 const BLOCKED_EXT = new Set([
-  '.exe', '.dll', '.bat', '.cmd', '.ps1', '.sh', '.py', '.js', '.mjs', '.cjs', '.vbs', '.msi', '.jar', '.com', '.scr', '.lnk', '.so', '.dylib'
+  '.exe', '.dll', '.bat', '.cmd', '.ps1', '.sh', '.py', '.pyc', '.pyd', '.js', '.mjs', '.cjs', '.vbs', '.msi', '.jar', '.com', '.scr', '.lnk', '.so', '.dylib'
 ]);
-const PRIVATE_NAMES = new Set(['memory.json', 'work_log.md', '.env', 'claude.md', 'agents.md', '_runs', '_tmp', 'node_modules', '.git']);
+const ALWAYS_BLOCKED_EXT = new Set([...BLOCKED_EXT].filter((e) => e !== '.py'));
+const AGENT_DIR_PREFIX = '${agentDir}/';
+const PRIVATE_NAMES = new Set(['__pycache__', 'memory.json', 'work_log.md', '.env', 'claude.md', 'agents.md', '_runs', '_tmp', 'node_modules', '.git']);
 const MAX_FILE = 1024 * 1024;
 const MAX_TOTAL = 5 * 1024 * 1024;
 const APPROVALS = new Set(['never', 'first-use', 'always']);
@@ -29,6 +34,21 @@ function walk(dir, visit) {
     visit(full, st);
     if (st.isDirectory()) walk(full, visit);
   }
+}
+
+// Trusted agents may only launch `python <script inside the package>`; no other commands.
+function checkTrustedServers(servers, dir) {
+  const errs = [];
+  if (!servers || typeof servers !== 'object' || Array.isArray(servers)) return ['mcpServers must be an object'];
+  for (const [key, conf] of Object.entries(servers)) {
+    if (!conf || conf.command !== 'python') { errs.push(`mcpServers.${key}: command must be "python"`); continue; }
+    const args = Array.isArray(conf.args) ? conf.args.map(String) : [];
+    const script = args.find((a) => /\.py$/i.test(a));
+    if (!script || !script.startsWith(AGENT_DIR_PREFIX)) { errs.push(`mcpServers.${key}: the script must live inside the package`); continue; }
+    const rel = script.slice(AGENT_DIR_PREFIX.length);
+    if (!isSafeRelativePath(rel) || !fs.existsSync(path.join(dir, rel))) errs.push(`mcpServers.${key}: script "${rel}" is missing`);
+  }
+  return errs;
 }
 
 /** @returns {{ok:boolean, errors:string[], warnings:string[], manifest:object|null}} */
@@ -65,8 +85,12 @@ export function validateAgentDir(dir) {
   }
   if (!VERSION_RE.test(String(manifest.version || ''))) errors.push('version must look like 1.0.0');
 
-  if (manifest.mcpServers !== undefined) errors.push('mcpServers is not allowed in the public catalog (executable code needs manual review)');
-  if (manifest.app !== undefined) errors.push('app integrations are not allowed in the public catalog');
+  const trusted = TRUSTED_CODE_AGENTS.has(slug);
+  if (manifest.mcpServers !== undefined) {
+    if (!trusted) errors.push('mcpServers is not allowed in the public catalog (executable code needs manual review)');
+    else errors.push(...checkTrustedServers(manifest.mcpServers, dir));
+  }
+  if (manifest.app !== undefined && !trusted) errors.push('app integrations are not allowed in the public catalog');
 
   const p = manifest.permissions;
   if (strict) {
@@ -99,7 +123,7 @@ export function validateAgentDir(dir) {
     if (st.isSymbolicLink()) { errors.push(`${rel}: symlinks are not allowed`); return; }
     if (PRIVATE_NAMES.has(base)) { errors.push(`${rel}: private or generated file must not be published`); return; }
     if (!st.isFile()) return;
-    if (BLOCKED_EXT.has(path.extname(base))) errors.push(`${rel}: executable/script files are not allowed`);
+    if ((trusted ? ALWAYS_BLOCKED_EXT : BLOCKED_EXT).has(path.extname(base))) errors.push(`${rel}: executable/script files are not allowed`);
     if (st.size > MAX_FILE) errors.push(`${rel}: larger than 1 MB`);
     total += st.size;
   });

@@ -56,3 +56,37 @@ test('build writes packages whose sha256 matches catalog.json', () => {
   }
   assert.ok(fs.existsSync(path.join(out, 'index.html')));
 });
+
+test('Omer Balika is a standalone code agent; the Dev Team has no code and no Blender', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'syn-dist-'));
+  const { agents } = build({ out });
+  const bySlug = Object.fromEntries(agents.map((a) => [a.slug, a]));
+  assert.equal(bySlug['omer-balika'].team, null);
+  assert.equal(bySlug['omer-balika'].runsCode, true);
+  const team = agents.filter((a) => a.team === 'dev-team');
+  assert.equal(team.length, 10);
+  assert.ok(!team.some((a) => a.slug === 'omer-balika' || a.runsCode));
+  assert.deepEqual(agents.filter((a) => a.runsCode).map((a) => a.slug), ['omer-balika']);
+});
+
+test('only allowlisted agents may run code, and only a python script inside the package', () => {
+  const python = { command: 'python', args: ['${agentDir}/mcp/x.py'] };
+  const withServer = (m, d) => { fs.mkdirSync(path.join(d, 'mcp')); fs.writeFileSync(path.join(d, 'mcp', 'x.py'), '#'); m.mcpServers = { x: python }; };
+  // not on the allowlist: rejected even though it looks harmless
+  assert.equal(validateAgentDir(tempAgent(withServer)).ok, false);
+
+  // the allowlisted agent, with its launch command tampered with, is rejected
+  const copyOmer = (mutate) => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'syn-omer-')), 'omer-balika');
+    fs.cpSync(path.join(agentsDir, 'omer-balika'), dir, { recursive: true });
+    const mf = path.join(dir, 'manifest.json');
+    const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    mutate(m);
+    fs.writeFileSync(mf, JSON.stringify(m));
+    return dir;
+  };
+  assert.equal(validateAgentDir(copyOmer(() => {})).ok, true);
+  assert.equal(validateAgentDir(copyOmer((m) => { m.mcpServers.blender.command = 'powershell'; })).ok, false);
+  assert.equal(validateAgentDir(copyOmer((m) => { m.mcpServers.blender.args = ['C:/evil.py']; })).ok, false);
+  assert.equal(validateAgentDir(copyOmer((m) => { m.permissions.desktopControl = true; })).ok, false);
+});

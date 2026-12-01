@@ -28,6 +28,7 @@
   "version": "1.1.0",
   "readme": "README.md",
   "slug": "julian-vance",
+  "team": { "id": "dev-team" },
   "headline": "Specialist in React, Next.js, Tailwind CSS, TypeScript, and modern component architecture with an eye for pixel-perfect design.",
   "permissions": [
     "filesystem:read",

@@ -36,13 +36,17 @@
   .how { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 20px; font-size:14px; }
   .how ol { margin:6px 0 0; padding-left:20px; }
   .empty, .error { color:var(--muted); padding:24px 0; }
+  .group { margin:0 0 36px; }
+  .group h2.gt { margin:0 0 4px; font-size:20px; }
+  .group p.gd { margin:0 0 14px; color:var(--muted); font-size:14px; max-width:70ch; }
+  .code-note { margin:0; font-size:12px; padding:8px 10px; border:1px solid var(--line); border-left:3px solid #d9822b; border-radius:6px; color:var(--text); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>SYNTARA Agents</h1>
-    <p>Software-development agents you can download and import into RuXt. Each one is a separate package.</p>
+    <p>Agents you can download and import into RuXt. Every agent is its own package: download only the ones you want.</p>
   </header>
 
   <section class="how" aria-label="How to install">
@@ -58,13 +62,13 @@
     <input id="q" type="search" placeholder="Search by name, role or skill" aria-label="Search agents">
   </div>
 
-  <div id="grid" class="grid" aria-live="polite"></div>
+  <div id="groups" aria-live="polite"></div>
   <p id="msg" class="empty" hidden></p>
 </div>
 
 <script>
 (function () {
-  var grid = document.getElementById('grid');
+  var groups = document.getElementById('groups');
   var msg = document.getElementById('msg');
   var q = document.getElementById('q');
   var agents = [];
@@ -80,8 +84,15 @@
     var parts = ['edits project files'];
     if (p.shell) parts.push('runs shell commands');
     if (p.network) parts.push('uses the network');
+    (p.apps || []).forEach(function (app) { parts.push('controls ' + app.charAt(0).toUpperCase() + app.slice(1) + ' on your PC'); });
     return 'Permissions: ' + parts.join(', ');
   }
+
+  // Groups shown on the page, in order. Agents without a team are individual downloads.
+  var GROUPS = [
+    { id: 'dev-team', title: 'Dev Team', desc: 'Agents that work together on software projects (see TEAM.md in the repo). Download the whole team or just the ones you need.' },
+    { id: null, title: 'Individual agents', desc: 'Standalone agents. Each one works on its own and is not part of the Dev Team.' }
+  ];
 
   function card(a) {
     var c = el('article', 'card');
@@ -101,6 +112,9 @@
     (a.tags || []).forEach(function (x) { tags.appendChild(el('span', 'tag', x)); });
     c.appendChild(tags);
     c.appendChild(el('p', 'perm', permText(a.permissions || {})));
+    if (a.runsCode) {
+      c.appendChild(el('p', 'code-note', 'This agent runs a local tool server (Python) on your PC to drive its app. RuXt asks you to approve it when you import it, and the app it controls must be installed.'));
+    }
     var actions = el('div', 'actions');
     var dl = el('a', 'btn', 'Download .ruxt');
     dl.href = a.url;
@@ -123,8 +137,22 @@
       var hay = [a.name, a.role, a.bio].concat(a.tags || []).join(' ').toLowerCase();
       return !term || hay.indexOf(term) !== -1;
     });
-    grid.textContent = '';
-    list.forEach(function (a) { grid.appendChild(card(a)); });
+    groups.textContent = '';
+    GROUPS.forEach(function (g) {
+      var members = list.filter(function (a) {
+        var t = a.team || null;
+        // An agent whose team is not listed above is shown with the individual agents.
+        return g.id === null ? !GROUPS.some(function (x) { return x.id !== null && x.id === t; }) : t === g.id;
+      });
+      if (!members.length) return;
+      var section = el('section', 'group');
+      section.appendChild(el('h2', 'gt', g.title + ' (' + members.length + ')'));
+      section.appendChild(el('p', 'gd', g.desc));
+      var grid = el('div', 'grid');
+      members.forEach(function (a) { grid.appendChild(card(a)); });
+      section.appendChild(grid);
+      groups.appendChild(section);
+    });
     msg.hidden = list.length > 0;
     msg.className = 'empty';
     msg.textContent = 'No agents match your search.';

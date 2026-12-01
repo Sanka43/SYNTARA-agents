@@ -67,6 +67,8 @@ export function build({ out = dist } = {}) {
       category: m.category || 'Engineering',
       version: m.version,
       tags: Array.isArray(m.tags) ? m.tags : [],
+      team: m.team?.id || null,
+      runsCode: Boolean(m.mcpServers && Object.keys(m.mcpServers).length),
       avatar,
       packageFile,
       url: `packages/${packageFile}`,
@@ -75,7 +77,8 @@ export function build({ out = dist } = {}) {
       permissions: {
         filesystem: m.permissions?.filesystem || 'none',
         network: m.permissions?.network === true,
-        shell: m.permissions?.shell === true
+        shell: m.permissions?.shell === true,
+        apps: Array.isArray(m.permissions?.apps) ? m.permissions.apps : []
       }
     });
   }

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omer Balika - Blender live panel</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: #0b0f19; color: #e2e8f0; font: 13px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
+    h1 { font-size: 16px; margin: 0; }
+    .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; }
+    .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e88; }
+    .dot.off { background: #ef4444; }
+    .grow { flex: 1; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+    button:hover:not(:disabled) { background: #334155; }
+    button.primary { background: #ea580c; border-color: #f97316; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #f97316; }
+    button:disabled { opacity: .5; cursor: default; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .card h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; margin: 0 0 8px; font-weight: 600; }
+    .view { background: #000; border-radius: 8px; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #64748b; text-align: center; }
+    .view img { width: 100%; height: 100%; object-fit: contain; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+    .kv dt { color: #94a3b8; } .kv dd { margin: 0; word-break: break-all; }
+    ul.objs { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+    ul.objs li { padding: 4px 0; border-bottom: 1px solid #1f2937; display: flex; justify-content: space-between; gap: 8px; }
+    ul.objs li.sel { color: #fb923c; }
+    .tag { color: #94a3b8; font-size: 11px; }
+    textarea { width: 100%; min-height: 70px; resize: vertical; background: #0b1220; color: inherit; border: 1px solid #334155; border-radius: 8px; padding: 8px; font: inherit; }
+    .hint { color: #94a3b8; font-size: 12px; margin: 6px 0 0; }
+    .build { border-color: #7c2d12; }
+    .banner { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 22px; }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: #f97316; animation: pulse 1s infinite; flex: none; }
+    .pulse.idle { background: #22c55e; animation: none; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 #f9731688; } 100% { box-shadow: 0 0 0 10px #f9731600; } }
+    .bar { height: 4px; background: #1f2937; border-radius: 2px; margin: 8px 0; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ea580c, #f59e0b); transition: width .4s; }
+    .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .thumb { flex: none; width: 112px; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .thumb.on { border-color: #f97316; }
+    .thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+    .thumb .t { padding: 4px 6px; font-size: 11px; line-height: 1.25; }
+    .thumb .t b { color: #fb923c; }
+    .thumb.fail { border-color: #7f1d1d; } .thumb.run { border-style: dashed; border-color: #f97316; }
+    .thumb .ph { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 11px; }
+    .anim { border-color: #1e3a5f; }
+    .anim video { width: 100%; border-radius: 8px; background: #000; aspect-ratio: 16 / 9; }
+    .anim input[type=range] { flex: 1; min-width: 120px; accent-color: #f97316; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .chip { background: #0b1220; border: 1px solid #1f2937; border-radius: 999px; padding: 2px 9px; font-size: 11px; color: #94a3b8; }
+    .chip b { color: #e2e8f0; font-weight: 600; }
+    .msg { margin-top: 8px; font-size: 12px; } .msg.err { color: #f87171; } .msg.ok { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span id="dot" class="dot"></span>
+    <h1>Blender live panel</h1>
+    <span id="state" class="tag">checking...</span>
+    <span class="grow"></span>
+    <button id="start" class="primary">Open Blender</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card build" id="buildCard" hidden>
+        <h2>Live build</h2>
+        <div class="banner"><span class="pulse idle" id="pulse"></span><span id="bannerText">Waiting for Omer to start building</span></div>
+        <div class="bar"><i id="barFill" style="width:0%"></i></div>
+        <div class="strip" id="strip"></div>
+        <div class="tag" id="stepNote" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card anim" id="animCard" hidden>
+        <h2>Animation</h2>
+        <div class="chips" id="animChips"></div>
+        <video id="animVideo" controls loop muted playsinline hidden></video>
+        <div class="tag" id="animNoVideo">No preview video yet. Ask Omer to make a preview.</div>
+        <div class="row">
+          <button id="playBtn">Play in Blender</button>
+          <input type="range" id="frameSlider" min="1" max="24" value="1">
+          <span class="tag" id="frameLabel">frame 1</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Viewport <span id="viewLabel" class="tag"></span></h2>
+        <div class="view" id="view"><span>No live Blender session.<br>Press "Open Blender".</span></div>
+        <div class="row">
+          <button id="shot" disabled>Refresh view</button>
+          <label class="tag"><input type="checkbox" id="auto"> auto-refresh every 5 s</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ask Omer</h2>
+        <textarea id="prompt" placeholder="e.g. Make a low-poly house with a red roof and a tree next to it"></textarea>
+        <div class="row">
+          <button id="send" class="primary">Send to Omer</button>
+          <span class="tag">Adds a task for Omer to your board.</span>
+        </div>
+        <div id="sendMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Project</h2>
+        <dl class="kv" id="proj"><dt>Status</dt><dd>-</dd></dl>
+      </div>
+      <div class="card">
+        <h2>Scene objects <span id="count" class="tag"></span></h2>
+        <ul class="objs" id="objs"><li class="tag">Nothing yet</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const AGENT_SLUG = "omer-balika";
+    let connected = false, busy = false, timer = null, agentId = null;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const msg = (el, text, kind) => { el.textContent = text || ""; el.className = "msg " + (kind || ""); };
+
+    async function refreshStatus() {
+      let s;
+      try { s = await (await fetch("/api/blender-live/status", { cache: "no-store" })).json(); }
+      catch (_) { s = { connected: false, reason: "server unreachable" }; }
+      connected = !!s.connected;
+      $("dot").className = "dot " + (connected ? "on" : "off");
+      $("state").textContent = connected ? "connected, Blender " + esc(s.blender_version) : "not connected";
+      $("shot").disabled = !connected;
+      $("start").textContent = connected ? "Blender is open" : "Open Blender";
+      $("start").disabled = connected || busy;
+      if (!connected) {
+        $("proj").innerHTML = "<dt>Status</dt><dd>" + esc(s.reason === "not_running" ? "Blender is not running" : s.reason || "-") + "</dd>";
+        $("objs").innerHTML = '<li class="tag">Nothing yet</li>'; $("count").textContent = "";
+        return;
+      }
+      const file = s.file ? s.file.split(/[\\/]/).pop() : "(unsaved)";
+      $("proj").innerHTML =
+        "<dt>File</dt><dd>" + esc(file) + (s.is_dirty ? " *" : "") + "</dd>" +
+        "<dt>Scene</dt><dd>" + esc(s.scene) + "</dd>" +
+        "<dt>Objects</dt><dd>" + esc(s.object_count) + "</dd>" +
+        "<dt>Materials</dt><dd>" + esc((s.materials || []).length) + "</dd>" +
+        "<dt>Render</dt><dd>" + esc(s.render?.engine) + ", " + esc((s.render?.resolution || []).join("x")) + "</dd>" +
+        "<dt>Frames</dt><dd>" + esc(s.frame?.start) + "-" + esc(s.frame?.end) + " @ " + esc(s.frame?.fps) + " fps</dd>";
+      const sel = new Set(s.selected || []);
+      $("count").textContent = "(" + s.object_count + ")";
+      $("objs").innerHTML = (s.objects || []).map((o) =>
+        '<li class="' + (sel.has(o.name) ? "sel" : "") + '"><span>' + esc(o.name) + '</span><span class="tag">' + esc(o.type) +
+        (o.modifiers?.length ? " +" + o.modifiers.length + " mod" : "") + "</span></li>").join("") || '<li class="tag">Empty scene</li>';
+    }
+
+    async function refreshShot() {
+      if (!connected || busy) return;
+      busy = true; $("shot").disabled = true;
+      try {
+        const r = await fetch("/api/blender-live/screenshot", { cache: "no-store" });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+        const url = URL.createObjectURL(await r.blob());
+        const old = $("view").querySelector("img")?.src;
+        $("view").innerHTML = '<img alt="Blender viewport">';
+        $("view").firstChild.src = url;
+        if (old) URL.revokeObjectURL(old);
+      } catch (e) {
+        if (!$("view").querySelector("img")) $("view").innerHTML = "<span>Could not capture the viewport: " + esc(e.message) + "</span>";
+      } finally { busy = false; $("shot").disabled = !connected; }
+    }
+
+    async function startBlender() {
+      busy = true; $("start").disabled = true; $("start").textContent = "Starting... (up to 90 s)";
+      try {
+        const r = await (await fetch("/api/blender-live/start", { method: "POST" })).json();
+        if (!r.success) alert("Could not start Blender: " + (r.message || r.error || "unknown error"));
+      } catch (e) { alert("Could not start Blender: " + e.message); }
+      busy = false;
+      await refreshStatus(); refreshShot();
+    }
+
+    async function sendPrompt() {
+      const text = $("prompt").value.trim();
+      if (!text) return msg($("sendMsg"), "Write what you want first.", "err");
+      try {
+        if (!agentId) {
+          const a = await (await fetch("/api/agents/" + AGENT_SLUG)).json();
+          agentId = a.agent?.id || a.agent?.slug;
+        }
+        const r = await (await fetch("/api/tasks", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: text.slice(0, 80), description: text, agent_id: agentId, status: "backlog", priority: "medium" })
+        })).json();
+        if (!r.success) throw new Error(r.error || "task not created");
+        $("prompt").value = "";
+        msg($("sendMsg"), "Task added to the board (To do). Start it there and watch the viewport.", "ok");
+      } catch (e) { msg($("sendMsg"), "Could not send: " + e.message, "err"); }
+    }
+
+    $("start").onclick = startBlender;
+    $("shot").onclick = refreshShot;
+    $("send").onclick = sendPrompt;
+    $("auto").onchange = (e) => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => { refreshStatus(); refreshShot(); }, 5000); };
+
+    // ---- live build timeline: polls the add-on's step log; the viewport follows the newest snapshot ----
+    let lastN = 0, lastCurrent = null, pinned = null, stepsBusy = false;
+    function showSnapshot(n, label) {
+      $("view").innerHTML = '<img alt="Step ' + n + '">';
+      $("view").firstChild.src = "/api/blender-live/steps/" + n + "/image?t=" + Date.now();
+      $("viewLabel").textContent = label || "";
+    }
+    async function pollSteps() {
+      if (stepsBusy) return; stepsBusy = true;
+      try {
+        const r = await (await fetch("/api/blender-live/steps", { cache: "no-store" })).json();
+        const steps = r.steps || [], cur = r.current;
+        const card = $("buildCard");
+        card.hidden = !(r.connected && (steps.length || cur));
+        if (card.hidden) return;
+        const doneCount = steps.length;
+        const running = !!cur;
+        $("pulse").className = "pulse" + (running ? "" : " idle");
+        $("bannerText").textContent = running
+          ? "Step " + cur.n + ": " + cur.title + " ..."
+          : (doneCount ? "Step " + steps[doneCount - 1].n + " done: " + steps[doneCount - 1].title : "Waiting for Omer to start building");
+        $("barFill").style.width = running ? Math.min(95, 100 * doneCount / (doneCount + 1.5)) + "%" : (doneCount ? "100%" : "0%");
+        const strip = $("strip"), wasEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+        strip.innerHTML = steps.map((st) =>
+          '<div class="thumb ' + (st.ok ? "" : "fail") + (pinned === st.n ? " on" : "") + '" data-n="' + st.n + '" data-t="' + esc(st.title) + '">' +
+          (st.image ? '<img loading="lazy" src="/api/blender-live/steps/' + st.n + '/image">' : '<div class="ph">' + (st.ok ? "no snapshot" : "failed") + "</div>") +
+          '<div class="t"><b>' + st.n + '.</b> ' + esc(st.title) + (st.created_count ? ' <span class="tag">+' + st.created_count + "</span>" : "") + "</div></div>").join("") +
+          (running ? '<div class="thumb run"><div class="ph">building...</div><div class="t"><b>' + cur.n + '.</b> ' + esc(cur.title) + "</div></div>" : "");
+        if (wasEnd) strip.scrollLeft = strip.scrollWidth;
+        const newest = steps[doneCount - 1];
+        $("stepNote").textContent = newest && newest.created && newest.created.length ? "Just added: " + newest.created.slice(0, 6).join(", ") + (newest.created.length > 6 ? "..." : "") : "";
+        if (newest && newest.n !== lastN) {
+          lastN = newest.n;
+          if (pinned === null && newest.image) showSnapshot(newest.n, "step " + newest.n + ": " + newest.title);
+          refreshStatus();
+        }
+        if (doneCount === 0 && lastN) { lastN = 0; pinned = null; }
+        if ((cur && cur.n) !== (lastCurrent && lastCurrent.n)) refreshStatus();
+        lastCurrent = cur;
+      } catch (_) { /* server restarting; try again on the next tick */ } finally { stepsBusy = false; }
+    }
+    $("strip").addEventListener("click", (e) => {
+      const t = e.target.closest(".thumb[data-n]"); if (!t) return;
+      const n = Number(t.dataset.n);
+      pinned = pinned === n ? null : n;  // click again to follow the live build again
+      if (pinned !== null) showSnapshot(n, "step " + n + ": " + t.dataset.t + " (click it again to follow live)");
+      else { lastN = 0; }
+      pollSteps();
+    });
+    setInterval(pollSteps, 1200);
+
+    // ---- animation card: info, preview video, play and scrub in the live Blender ----
+    let animBusy = false, videoStamp = 0, scrubTimer = null, playing = false;
+    async function refreshAnimation() {
+      if (animBusy) return; animBusy = true;
+      try {
+        const a = await (await fetch("/api/blender-live/animation", { cache: "no-store" })).json();
+        const has = a.connected && ((a.animated || []).length > 0 || a.playblast?.exists);
+        $("animCard").hidden = !has;
+        if (!has) return;
+        const looping = (a.animated || []).some((o) => o.looping);
+        $("animChips").innerHTML =
+          '<span class="chip"><b>' + esc(a.frame_start) + "-" + esc(a.frame_end) + "</b> frames</span>" +
+          '<span class="chip"><b>' + esc(a.fps) + "</b> fps</span>" +
+          (looping ? '<span class="chip">loops</span>' : "") +
+          (a.animated || []).slice(0, 4).map((o) => '<span class="chip">' + esc(o.name) + " <b>" + esc(o.keys) + "</b> keys</span>").join("");
+        const sl = $("frameSlider");
+        sl.min = a.frame_start; sl.max = a.frame_end;
+        if (document.activeElement !== sl) sl.value = a.frame;
+        $("frameLabel").textContent = "frame " + a.frame;
+        playing = !!a.playing;
+        $("playBtn").textContent = playing ? "Stop playback" : "Play in Blender";
+        const v = $("animVideo");
+        if (a.playblast?.exists) {
+          if (a.playblast.mtime !== videoStamp) { videoStamp = a.playblast.mtime; v.src = "/api/blender-live/playblast.mp4?t=" + videoStamp; v.hidden = false; $("animNoVideo").hidden = true; v.play().catch(() => {}); }
+        } else { v.hidden = true; $("animNoVideo").hidden = false; }
+      } catch (_) { /* server restarting */ } finally { animBusy = false; }
+    }
+    async function post(path, body) {
+      return (await fetch("/api/blender-live/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    }
+    $("playBtn").onclick = async () => { await post("play", { action: playing ? "stop" : "start" }); refreshAnimation(); };
+    $("frameSlider").oninput = (e) => {
+      $("frameLabel").textContent = "frame " + e.target.value;
+      clearTimeout(scrubTimer);
+      scrubTimer = setTimeout(() => post("frame", { frame: Number(e.target.value) }), 120);
+    };
+    setInterval(refreshAnimation, 3000);
+    refreshAnimation();
+    refreshStatus().then(() => connected && refreshShot());
+    setInterval(refreshStatus, 6000);
+  })();
+  </script>
+</body>
+</html>

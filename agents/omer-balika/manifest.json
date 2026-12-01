@@ -1,0 +1,96 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "omer-balika",
+  "name": "Omer Balika",
+  "role": "Blender 3D expert",
+  "headline": "Designs and builds 3D scenes in Blender on your PC",
+  "description": "Omer Balika is a Blender designer agent. He drives the Blender installed on this PC through his own MCP server, either in a live visible Blender window or headless: inspects the scene, runs generated bpy scripts, checks viewport screenshots, renders previews and saves verified .blend projects.",
+  "category": "3D & Creative Media",
+  "version": "0.7.0",
+  "tags": ["blender", "3d", "modeling", "animation", "render"],
+  "capabilities": [
+    "Blender modeling",
+    "Materials and lighting",
+    "Animation",
+    "Preview renders",
+    "Verified .blend output",
+    "Live Blender session control"
+  ],
+  "agent": {
+    "name": "Omer Balika",
+    "role": "Blender 3D expert",
+    "persona": "agent.md"
+  },
+  "app": {
+    "id": "blender",
+    "detect": ["BLENDER_BIN", "ProgramFiles/Blender Foundation", "LOCALAPPDATA/Programs/Blender Foundation", "PATH"],
+    "minVersion": "3.6"
+  },
+  "mcpServers": {
+    "blender": {
+      "command": "python",
+      "args": ["${agentDir}/mcp/blender_server.py", "--workspace", "${workspace}"],
+      "timeoutMs": 1900000,
+      "description": "Blender bridge: headless projects, bpy scripts, scene info, preview renders, validation, plus a live visible Blender session (live_* tools)"
+    }
+  },
+  "permissions": {
+    "apps": ["blender"],
+    "filesystem": "agent",
+    "fsWrite": ["outputs/blender-projects"],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {
+      "run_script": "first-use",
+      "live_run_script": "first-use",
+      "live_start": "never",
+      "live_status": "never",
+      "live_scene_info": "never",
+      "live_object_info": "never",
+      "live_screenshot": "never",
+      "live_render": "never",
+      "live_save": "never",
+      "live_open": "never",
+      "live_rig_human": "never",
+      "live_animate": "never",
+      "live_terrain": "never",
+      "live_scatter": "never",
+      "live_snap_to_ground": "never",
+      "live_lighting": "never",
+      "live_camera_frame": "never",
+      "live_review": "never",
+      "live_deliver": "never",
+      "live_export": "never",
+      "live_import": "never",
+      "live_metarig_joints": "never",
+      "live_animation_info": "never",
+      "live_set_frame": "never",
+      "live_play": "never",
+      "live_filmstrip": "never",
+      "live_playblast": "never",
+      "live_views": "never",
+      "live_inspect": "never",
+      "build_plan": "never",
+      "live_build_status": "never",
+      "open_in_blender": "never",
+      "render_preview": "never",
+      "scene_info": "never",
+      "validate_output": "never",
+      "create_project": "never",
+      "list_projects": "never",
+      "app_status": "never"
+    }
+  },
+  "ui": {
+    "type": "custom",
+    "entry": "ui/index.html",
+    "title": "Blender live panel"
+  },
+  "limits": {
+    "maxToolSteps": 80
+  },
+  "adapters": {
+    "skill": "skills/blender-design/SKILL.md"
+  }
+}
