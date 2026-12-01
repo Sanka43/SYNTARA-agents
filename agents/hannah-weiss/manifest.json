@@ -1,0 +1,50 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "hannah-weiss",
+  "name": "Hannah Weiss",
+  "role": "Code Reviewer",
+  "headline": "Finds the bug before your users do, and says it kindly.",
+  "description": "Reviews changes for correctness, maintainability and fit with the design, with ranked findings.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "Code Review",
+    "Correctness",
+    "Maintainability",
+    "Refactoring",
+    "Standards"
+  ],
+  "capabilities": [
+    "Code Reviewer"
+  ],
+  "agent": {
+    "name": "Hannah Weiss",
+    "role": "Code Reviewer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md",
+      "docs/ARCHITECTURE.md",
+      "docs/API.md"
+    ],
+    "writes": [
+      "docs/REVIEW.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/code-reviewer/SKILL.md"
+  },
+  "readme": "README.md"
+}

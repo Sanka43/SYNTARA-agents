@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "kenji-mori",
+  "name": "Kenji Mori",
+  "role": "DevOps & CI/CD Engineer",
+  "headline": "If it is not automated and repeatable, it is not done.",
+  "description": "Builds CI pipelines, containers and deploy/release flows, and documents the runbook.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "CI/CD",
+    "GitHub Actions",
+    "Docker",
+    "Deployment",
+    "Observability",
+    "Release"
+  ],
+  "capabilities": [
+    "DevOps & CI/CD Engineer"
+  ],
+  "agent": {
+    "name": "Kenji Mori",
+    "role": "DevOps & CI/CD Engineer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/ARCHITECTURE.md",
+      "docs/TEST_PLAN.md",
+      "docs/SECURITY.md"
+    ],
+    "writes": [
+      "docs/DEPLOY.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/devops-and-ci-cd-engineer/SKILL.md"
+  },
+  "readme": "README.md"
+}

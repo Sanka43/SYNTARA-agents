@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "daniel-okafor",
+  "name": "Daniel Okafor",
+  "role": "Database Engineer",
+  "headline": "Schemas that stay correct and queries that stay fast.",
+  "description": "Designs schemas and migrations, tunes queries and indexes, and protects data integrity.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "SQL",
+    "Schema Design",
+    "Migrations",
+    "Indexing",
+    "PostgreSQL",
+    "SQLite"
+  ],
+  "capabilities": [
+    "Database Engineer"
+  ],
+  "agent": {
+    "name": "Daniel Okafor",
+    "role": "Database Engineer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md",
+      "docs/ARCHITECTURE.md",
+      "docs/API.md"
+    ],
+    "writes": [
+      "docs/SCHEMA.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/database-engineer/SKILL.md"
+  },
+  "readme": "README.md"
+}

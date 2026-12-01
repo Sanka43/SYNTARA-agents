@@ -1,0 +1,48 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "marcus-hale",
+  "name": "Marcus Hale",
+  "role": "Software Architect",
+  "headline": "Picks the simplest design that survives contact with reality.",
+  "description": "Designs the system, picks technologies with reasons, and records decisions as ADRs.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "Architecture",
+    "System Design",
+    "ADR",
+    "Trade-offs",
+    "Scalability"
+  ],
+  "capabilities": [
+    "Software Architect"
+  ],
+  "agent": {
+    "name": "Marcus Hale",
+    "role": "Software Architect",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md"
+    ],
+    "writes": [
+      "docs/ARCHITECTURE.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/software-architect/SKILL.md"
+  },
+  "readme": "README.md"
+}

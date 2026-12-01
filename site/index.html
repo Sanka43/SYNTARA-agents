@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNTARA Agents</title>
+<meta name="description" content="Download ready-made AI agent packages for software development and import them into RuXt.">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#16181d; --muted:#5b6270; --line:#e2e5ea; --accent:#3b5bdb; --accent-text:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1115; --card:#181b21; --text:#e8eaee; --muted:#9aa1ad; --line:#2a2e37; --accent:#6c8cff; --accent-text:#0b0d12; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 16px 64px; }
+  header { padding:40px 0 20px; }
+  h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:0; color:var(--muted); max-width:62ch; }
+  .tools { display:flex; gap:12px; flex-wrap:wrap; margin:20px 0; }
+  input[type=search] { flex:1 1 240px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:inherit; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .top { display:flex; gap:12px; align-items:center; }
+  .avatar { width:48px; height:48px; border-radius:50%; background:var(--line); object-fit:cover; flex:none; }
+  .card h2 { margin:0; font-size:17px; }
+  .role { margin:0; color:var(--muted); font-size:14px; }
+  .bio { margin:0; font-size:14px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:12px; padding:2px 8px; border:1px solid var(--line); border-radius:999px; color:var(--muted); }
+  .perm { font-size:12px; color:var(--muted); }
+  .actions { margin-top:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  a.btn { display:inline-block; padding:8px 14px; border-radius:8px; background:var(--accent); color:var(--accent-text); text-decoration:none; font-weight:600; font-size:14px; }
+  a.btn:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  details { font-size:12px; color:var(--muted); width:100%; }
+  code { font-family:ui-monospace, Consolas, monospace; word-break:break-all; }
+  .how { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 20px; font-size:14px; }
+  .how ol { margin:6px 0 0; padding-left:20px; }
+  .empty, .error { color:var(--muted); padding:24px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SYNTARA Agents</h1>
+    <p>Software-development agents you can download and import into RuXt. Each one is a separate package.</p>
+  </header>
+
+  <section class="how" aria-label="How to install">
+    <strong>How to install</strong>
+    <ol>
+      <li>Download the <code>.ruxt</code> file of the agent you want.</li>
+      <li>In RuXt, open the agents area and choose <em>Import package</em>.</li>
+      <li>Review the permissions RuXt shows and confirm.</li>
+    </ol>
+  </section>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search by name, role or skill" aria-label="Search agents">
+  </div>
+
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <p id="msg" class="empty" hidden></p>
+</div>
+
+<script>
+(function () {
+  var grid = document.getElementById('grid');
+  var msg = document.getElementById('msg');
+  var q = document.getElementById('q');
+  var agents = [];
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function permText(p) {
+    var parts = ['edits project files'];
+    if (p.shell) parts.push('runs shell commands');
+    if (p.network) parts.push('uses the network');
+    return 'Permissions: ' + parts.join(', ');
+  }
+
+  function card(a) {
+    var c = el('article', 'card');
+    var top = el('div', 'top');
+    var img = el('img', 'avatar');
+    img.alt = '';
+    img.width = 48; img.height = 48;
+    if (a.avatar) img.src = a.avatar; else img.removeAttribute('src');
+    top.appendChild(img);
+    var t = el('div');
+    t.appendChild(el('h2', '', a.name));
+    t.appendChild(el('p', 'role', a.role + ' · v' + a.version));
+    top.appendChild(t);
+    c.appendChild(top);
+    c.appendChild(el('p', 'bio', a.bio));
+    var tags = el('div', 'tags');
+    (a.tags || []).forEach(function (x) { tags.appendChild(el('span', 'tag', x)); });
+    c.appendChild(tags);
+    c.appendChild(el('p', 'perm', permText(a.permissions || {})));
+    var actions = el('div', 'actions');
+    var dl = el('a', 'btn', 'Download .ruxt');
+    dl.href = a.url;
+    dl.setAttribute('download', a.packageFile);
+    actions.appendChild(dl);
+    var d = el('details');
+    d.appendChild(el('summary', '', 'Verify download'));
+    var p = el('p');
+    p.appendChild(document.createTextNode('SHA-256: '));
+    p.appendChild(el('code', '', a.sha256));
+    d.appendChild(p);
+    actions.appendChild(d);
+    c.appendChild(actions);
+    return c;
+  }
+
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var list = agents.filter(function (a) {
+      var hay = [a.name, a.role, a.bio].concat(a.tags || []).join(' ').toLowerCase();
+      return !term || hay.indexOf(term) !== -1;
+    });
+    grid.textContent = '';
+    list.forEach(function (a) { grid.appendChild(card(a)); });
+    msg.hidden = list.length > 0;
+    msg.className = 'empty';
+    msg.textContent = 'No agents match your search.';
+  }
+
+  q.addEventListener('input', render);
+
+  fetch('catalog.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) { agents = data.agents || []; render(); })
+    .catch(function (e) {
+      msg.hidden = false; msg.className = 'error';
+      msg.textContent = 'Could not load the agent list (' + e.message + ').';
+    });
+})();
+</script>
+</body>
+</html>

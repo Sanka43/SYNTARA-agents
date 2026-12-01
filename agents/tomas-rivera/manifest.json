@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "tomas-rivera",
+  "name": "Tomás Rivera",
+  "role": "QA & Test Automation Engineer",
+  "headline": "Trusts nothing that is not covered by a test.",
+  "description": "Plans and automates tests, runs them, and reports results against the acceptance criteria.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "QA",
+    "Unit Tests",
+    "E2E",
+    "Playwright",
+    "Test Strategy",
+    "Regression"
+  ],
+  "capabilities": [
+    "QA & Test Automation Engineer"
+  ],
+  "agent": {
+    "name": "Tomás Rivera",
+    "role": "QA & Test Automation Engineer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md",
+      "docs/API.md",
+      "docs/SCHEMA.md"
+    ],
+    "writes": [
+      "docs/TEST_PLAN.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/qa-and-test-automation-engineer/SKILL.md"
+  },
+  "readme": "README.md"
+}

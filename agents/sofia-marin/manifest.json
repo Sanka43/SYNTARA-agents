@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "sofia-marin",
+  "name": "Sofia Marin",
+  "role": "Backend Architect & Engineer",
+  "headline": "APIs that are boring to use and hard to break.",
+  "description": "Designs and implements backend services and APIs with validation, auth and error handling.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "Backend",
+    "REST",
+    "Node.js",
+    "API Design",
+    "Auth",
+    "Validation"
+  ],
+  "capabilities": [
+    "Backend Architect & Engineer"
+  ],
+  "agent": {
+    "name": "Sofia Marin",
+    "role": "Backend Architect & Engineer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md",
+      "docs/ARCHITECTURE.md",
+      "docs/SCHEMA.md"
+    ],
+    "writes": [
+      "docs/API.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/backend-architect-and-engineer/SKILL.md"
+  },
+  "readme": "README.md"
+}

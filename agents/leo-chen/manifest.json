@@ -1,0 +1,52 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "leo-chen",
+  "name": "Leo Chen",
+  "role": "Technical Writer",
+  "headline": "If a new developer cannot run it from the README, it is not documented.",
+  "description": "Writes the README, setup and usage guides, API docs and changelog from the team's real outputs.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "Documentation",
+    "README",
+    "API Docs",
+    "Changelog",
+    "Tutorials"
+  ],
+  "capabilities": [
+    "Technical Writer"
+  ],
+  "agent": {
+    "name": "Leo Chen",
+    "role": "Technical Writer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/PRD.md",
+      "docs/ARCHITECTURE.md",
+      "docs/API.md",
+      "docs/DEPLOY.md"
+    ],
+    "writes": [
+      "README.md",
+      "CHANGELOG.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/technical-writer/SKILL.md"
+  },
+  "readme": "README.md"
+}

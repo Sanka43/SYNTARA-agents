@@ -1,0 +1,51 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "ingrid-falk",
+  "name": "Ingrid Falk",
+  "role": "Application Security Engineer",
+  "headline": "Thinks like an attacker so nobody else has to.",
+  "description": "Threat-models the design and audits code, dependencies and secrets for real vulnerabilities.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "AppSec",
+    "Threat Modeling",
+    "OWASP",
+    "Secrets",
+    "Dependencies",
+    "Auth"
+  ],
+  "capabilities": [
+    "Application Security Engineer"
+  ],
+  "agent": {
+    "name": "Ingrid Falk",
+    "role": "Application Security Engineer",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [
+      "docs/ARCHITECTURE.md",
+      "docs/API.md",
+      "docs/SCHEMA.md"
+    ],
+    "writes": [
+      "docs/SECURITY.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": true,
+    "desktopControl": false,
+    "shell": true,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/application-security-engineer/SKILL.md"
+  },
+  "readme": "README.md"
+}

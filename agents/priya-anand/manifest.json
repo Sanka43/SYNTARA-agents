@@ -1,0 +1,47 @@
+{
+  "format": "ruxt-agent-package/v3",
+  "slug": "priya-anand",
+  "name": "Priya Anand",
+  "role": "Team Lead & Product Manager",
+  "headline": "Turns a fuzzy goal into a plan the whole team can execute.",
+  "description": "Turns a goal into a PRD and an ordered backlog, assigns work to the right teammate, and checks every handoff.",
+  "category": "Engineering",
+  "version": "1.0.0",
+  "tags": [
+    "Product",
+    "Planning",
+    "PRD",
+    "Backlog",
+    "Coordination"
+  ],
+  "capabilities": [
+    "Team Lead & Product Manager"
+  ],
+  "agent": {
+    "name": "Priya Anand",
+    "role": "Team Lead & Product Manager",
+    "persona": "agent.md"
+  },
+  "team": {
+    "id": "dev-team",
+    "reads": [],
+    "writes": [
+      "docs/PRD.md",
+      "docs/BACKLOG.md"
+    ]
+  },
+  "permissions": {
+    "filesystem": "user",
+    "fsWrite": [
+      "docs"
+    ],
+    "network": false,
+    "desktopControl": false,
+    "shell": false,
+    "approval": {}
+  },
+  "adapters": {
+    "skill": "skills/team-lead-and-product-manager/SKILL.md"
+  },
+  "readme": "README.md"
+}
