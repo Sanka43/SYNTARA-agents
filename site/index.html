@@ -39,6 +39,9 @@
   .group { margin:0 0 36px; }
   .group h2.gt { margin:0 0 4px; font-size:20px; }
   .group p.gd { margin:0 0 14px; color:var(--muted); font-size:14px; max-width:70ch; }
+  .teambar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 16px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .teambar .meta { flex:1 1 240px; font-size:13px; color:var(--muted); }
+  .teambar details { width:auto; }
   .code-note { margin:0; font-size:12px; padding:8px 10px; border:1px solid var(--line); border-left:3px solid #d9822b; border-radius:6px; color:var(--text); }
 </style>
 </head>
@@ -52,9 +55,9 @@
   <section class="how" aria-label="How to install">
     <strong>How to install</strong>
     <ol>
-      <li>Download the <code>.ruxt</code> file of the agent you want.</li>
-      <li>In RuXt, open the agents area and choose <em>Import package</em>.</li>
-      <li>Review the permissions RuXt shows and confirm.</li>
+      <li>Download a whole team (<code>.ruxtteam</code>) or a single agent (<code>.ruxt</code>).</li>
+      <li>In RuXt, open the marketplace and choose <em>Import team</em> (for a team file) or <em>Import package</em> (for one agent).</li>
+      <li>Review the permissions RuXt shows and confirm. A team installs all together or not at all.</li>
     </ol>
   </section>
 
@@ -72,6 +75,7 @@
   var msg = document.getElementById('msg');
   var q = document.getElementById('q');
   var agents = [];
+  var teams = [];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -132,6 +136,29 @@
     return c;
   }
 
+  function teamBar(t) {
+    var bar = el('div', 'teambar');
+    var meta = el('div', 'meta');
+    meta.appendChild(el('strong', '', t.count + ' agents in one file'));
+    var parts = ['edits project files'];
+    if (t.permissions && t.permissions.shell) parts.push('runs shell commands');
+    if (t.permissions && t.permissions.network) parts.push('uses the network');
+    meta.appendChild(el('div', '', 'Team permissions: ' + parts.join(', ') + '. About ' + Math.max(1, Math.round(t.size / 1024)) + ' KB.'));
+    bar.appendChild(meta);
+    var dl = el('a', 'btn', 'Download whole team (' + t.count + ')');
+    dl.href = t.bundle;
+    dl.setAttribute('download', t.id + '.ruxtteam');
+    bar.appendChild(dl);
+    var d = el('details');
+    d.appendChild(el('summary', '', 'Verify download'));
+    var p = el('p');
+    p.appendChild(document.createTextNode('SHA-256: '));
+    p.appendChild(el('code', '', t.sha256));
+    d.appendChild(p);
+    bar.appendChild(d);
+    return bar;
+  }
+
   function render() {
     var term = q.value.trim().toLowerCase();
     var list = agents.filter(function (a) {
@@ -149,6 +176,8 @@
       var section = el('section', 'group');
       section.appendChild(el('h2', 'gt', g.title + ' (' + members.length + ')'));
       section.appendChild(el('p', 'gd', g.desc));
+      var team = teams.filter(function (t) { return t.id === g.id; })[0];
+      if (team) section.appendChild(teamBar(team));
       var grid = el('div', 'grid');
       members.forEach(function (a) { grid.appendChild(card(a)); });
       section.appendChild(grid);
@@ -163,7 +192,7 @@
 
   fetch('catalog.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (data) { agents = data.agents || []; render(); })
+    .then(function (data) { agents = data.agents || []; teams = data.teams || []; render(); })
     .catch(function (e) {
       msg.hidden = false; msg.className = 'error';
       msg.textContent = 'Could not load the agent list (' + e.message + ').';

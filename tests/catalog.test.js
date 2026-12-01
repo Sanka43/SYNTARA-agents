@@ -94,3 +94,51 @@ test('only allowlisted agents may run code, and only a python script inside the 
   assert.equal(validateAgentDir(copyOmer((m) => { m.mcpServers.blender.args = ['C:/evil.py']; })).ok, false);
   assert.equal(validateAgentDir(copyOmer((m) => { m.permissions.desktopControl = true; })).ok, false);
 });
+
+import { execFileSync } from 'child_process';
+import { buildTeams } from '../scripts/build.mjs';
+
+const untar = (file) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'syn-untar-'));
+  fs.copyFileSync(file, path.join(dir, 'x.tar'));
+  execFileSync('tar', ['-xf', 'x.tar'], { cwd: dir });
+  fs.rmSync(path.join(dir, 'x.tar'));
+  return dir;
+};
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+
+test('catalog lists both teams with bundles whose sha256 and members are correct', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'syn-dist-'));
+  const catalog = build({ out });
+  assert.deepEqual(catalog.teams.map((t) => [t.id, t.count]), [['dev-team', 10], ['marketing-team', 11]]);
+  for (const t of catalog.teams) {
+    const bundle = path.join(out, t.bundle);
+    assert.equal(sha(fs.readFileSync(bundle)), t.sha256);
+    const dir = untar(bundle);
+    const teamJson = JSON.parse(fs.readFileSync(path.join(dir, 'team.json'), 'utf8'));
+    assert.equal(teamJson.id, t.id);
+    assert.equal(teamJson.lead, t.lead);
+    assert.deepEqual(teamJson.members.map((m) => m.slug), t.members);
+    for (const m of teamJson.members) {
+      assert.equal(sha(fs.readFileSync(path.join(dir, m.file))), m.sha256, `${m.slug} hash inside the bundle`);
+      const listed = catalog.agents.find((a) => a.slug === m.slug);
+      assert.equal(listed.sha256, m.sha256, `${m.slug} matches the single-agent download`);
+    }
+    assert.equal(t.members.includes('omer-balika'), false);
+  }
+});
+
+test('buildTeams rejects code-running members, a missing lead and a bad order', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'syn-teams-'));
+  fs.mkdirSync(path.join(out, 'packages'));
+  const mk = (slug, extra = {}) => {
+    fs.writeFileSync(path.join(out, 'packages', `${slug}.ruxt`), slug);
+    return { slug, name: slug, role: 'r', version: '1.0.0', team: 't-team', runsCode: false, packageFile: `${slug}.ruxt`, url: `packages/${slug}.ruxt`, sha256: sha(slug), size: slug.length, permissions: { network: false, shell: false }, ...extra };
+  };
+  const def = { id: 't-team', name: 'T', description: 'd', lead: 'a-agent' };
+  assert.equal(buildTeams([mk('a-agent'), mk('b-agent')], out, [def])[0].count, 2);
+  assert.throws(() => buildTeams([mk('a-agent'), mk('b-agent', { runsCode: true })], out, [def]), /runs code/);
+  assert.throws(() => buildTeams([mk('b-agent')], out, [def]), /lead/);
+  assert.throws(() => buildTeams([mk('a-agent'), mk('b-agent')], out, [{ ...def, order: ['a-agent'] }]), /order/);
+  assert.throws(() => buildTeams([], out, [def]), /no agents/);
+});

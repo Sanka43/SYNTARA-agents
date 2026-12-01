@@ -1,0 +1,7 @@
+{
+  "id": "dev-team",
+  "name": "Dev Team",
+  "description": "Software-development agents that work together: product, architecture, backend, frontend, database, DevOps, QA, security, review and docs.",
+  "lead": "priya-anand",
+  "order": ["priya-anand", "marcus-hale", "sofia-marin", "julian-vance", "daniel-okafor", "kenji-mori", "tomas-rivera", "ingrid-falk", "hannah-weiss", "leo-chen"]
+}

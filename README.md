@@ -49,12 +49,19 @@ Not part of the Dev Team; each one works on its own and is downloaded on its own
 |---|---|---|
 | Omer Balika | Blender 3D expert | Runs a local Python tool server and a Blender add-on to drive the Blender installed on your PC (Blender 3.6+ required). Download from the site and import it in RuXt; RuXt asks for approval. |
 
-## Install an agent
+## Install an agent or a whole team
 
-1. Download its `.ruxt` file from the site.
-2. In RuXt, import the package and review the permissions it shows.
+**One agent**: download its `.ruxt` file from the site, then in RuXt use *Import package* and review the permissions it shows.
+
+**A whole team**: download the team's `.ruxtteam` file (the *Download whole team* button), then in RuXt use *Import team*. RuXt checks every member against the checksums in the file, shows the combined permissions, and installs all members or none. Agents you already have are skipped.
+
+A `.ruxtteam` file is a tar archive with `team.json` and `packages/<slug>.ruxt` for each member. `catalog.json` lists each team (`teams[]`: members, lead, bundle URL, sha256) so RuXt can also install a team straight from the catalog.
 
 Check a download with the SHA-256 shown on the site (or in `catalog.json`).
+
+## Teams
+
+A team is a file `teams/<id>.json` (`id`, `name`, `description`, `lead`, optional `order`) plus the agents whose `manifest.json` has `"team": { "id": "<id>" }`. The build creates `dist/teams/<id>.ruxtteam`. An agent that runs code cannot be in a team.
 
 ## Add or change an agent
 
